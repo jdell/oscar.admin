@@ -1,0 +1,18 @@
+import { NextResponse } from "next/server";
+import { api, ApiError } from "@/lib/api";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const created = await api.post("/rate-limits", body);
+    return NextResponse.json(created);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return NextResponse.json(
+        { message: "Save failed", body: error.body },
+        { status: error.status },
+      );
+    }
+    return NextResponse.json({ message: "Save failed" }, { status: 500 });
+  }
+}
